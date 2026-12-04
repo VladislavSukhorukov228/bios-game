@@ -49,8 +49,8 @@ function consoleAction(action,value){
  if(action==='test'){
   if(!consoleReady(s)){refreshConsole('Проверка не пройдена. Проверь блок, питание и отметку регулятора.');soundEffect('tap');return;}
   s.done=true;soundEffect('success');$('modal').classList.remove('instrument-modal');
-  if(!s.practice&&state.day===1&&!state.light&&state.stage===2){state.light=true;state.stage=3;time(25);changeNeed('energy',-8);update();save();}
-  show('Свет восстановлен','<div class="fact"><strong>'+ (s.practice?'Учебная проверка пройдена':'Культиватор снова освещён')+'</strong><p>Хлорелла использует свет для фотосинтеза. Ты восстановил условный режим по записи дежурного.</p></div><p>'+(s.practice?'Тренировку можно повторять. Ресурсы и задания при этом не изменяются.':'Теперь осмотри пшеницу в первом фитотроне — пора готовить хлеб.')+'</p>',[{text:'Вернуться в комплекс',primary:true,fn:close}]);return;
+  if(!s.practice&&state.day===1&&!state.light&&state.stage===2){state.light=true;state.stage=3;state.logs.push('Пост наблюдения: освещение культиватора восстановлено.');time(25);changeNeed('energy',-8);update();save();}
+  show('Свет восстановлен','<div class="fact"><strong>'+ (s.practice?'Учебная проверка пройдена':'Культиватор снова освещён')+'</strong><p>Хлорелла использует свет для фотосинтеза. Ты восстановил условный режим по записи дежурного.</p></div><p>'+(s.practice?'Тренировку можно повторять. Ресурсы и задания при этом не изменяются.':'В отсеке снова светятся колбы, а пост наблюдения отметил запуск в дневнике. Теперь осмотри пшеницу в первом фитотроне.')+'</p>',[{text:'Вернуться в комплекс',primary:true,fn:close}]);return;
  }
  soundEffect('tap');refreshConsole();
 }

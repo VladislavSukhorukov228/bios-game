@@ -13,6 +13,7 @@ floors[3] = [
 ];
 const footprint = [[-12,-7],[0,-7],[12,-7],[-12,0],[0,0],[12,0],[-12,7],[0,7],[12,7]];
 function rawFloor(room,x,y) {
+  if(room===3 && y>918 && (x<608 || x>926)) return false;
   return floors[room]?.some(([a,b,c,d]) => x>=a && x<=c && y>=b && y<=d) || false;
 }
 walkable = function(room,x,y) {
@@ -62,7 +63,17 @@ findRoute = function(room,from,to) {
     if(p===end) {
       const path=[]; for(let n=p;n;n=parents.get(n)) path.unshift(n);
       if(walkable(room,to.x,to.y) && clearSegment(room,end,to)) path.push({x:to.x,y:to.y});
-      return path;
+      // Round grid corners only across a continuously walkable strip.
+      const smooth=[]; let anchor=from;
+      for(let j=0;j<path.length;){let k=j;
+        while(k+1<path.length){
+          const q=path[k+1],inside=floors[room].some(([l,t,r,b])=>Math.min(anchor.x,q.x)-12>=l && Math.max(anchor.x,q.x)+12<=r && Math.min(anchor.y,q.y)-7>=t && Math.max(anchor.y,q.y)+7<=b);
+          if(!inside || !clearSegment(room,anchor,q))break;
+          k++;
+        }
+        smooth.push(path[k]);anchor=path[k];j=k+1;
+      }
+      return smooth;
     }
     for(const n of graph.edges.get(p)) if(!parents.has(n)) {parents.set(n,p);queue.push(n);}
   }
@@ -105,7 +116,7 @@ const livingPartitions=[
 ];
 const characterBeforeDepth=character;
 character=function(i,x,y,moving,flip,t) {
-  characterBeforeDepth(i,x,y,moving,flip,t);
+  if(!paintOccupation(i,x,y)) characterBeforeDepth(i,x,y,moving,flip,t);
   if(state.room!==3 || !images.living) return;
   for(const wall of livingPartitions) {
     if(y>=wall.front) continue;

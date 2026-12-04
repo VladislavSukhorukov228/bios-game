@@ -8,12 +8,22 @@ function prepareFaces(){
  const target=[[42,15,48,61,69],[46,15,58,69,76],[56,18,76,75,85]];
  faceSprites=sprites.map((base,i)=>[0,1].map(closed=>{
   const out=document.createElement('canvas');out.width=base.width;out.height=base.height;
-  const c=out.getContext('2d'),[sx,sy,sw,sh]=crop[i],[x,y,w,h,cut]=target[i];
+  const c=out.getContext('2d');
+  if(i>0){c.drawImage(base,0,0);if(closed)drawBlinkLids(c,base,i);return out;}
+  const [sx,sy,sw,sh]=crop[i],[x,y,w,h,cut]=target[i];
   c.drawImage(headAtlas,sx,sy+(closed?508:0),sw,sh,x,y,w,h);
   c.drawImage(base,0,cut,base.width,base.height-cut,0,cut,base.width,base.height-cut);
   return out;
  }));
  people.forEach((p,i)=>{sprites[i]=faceSprites[i][0];faceUrls[i]=faceSprites[i].map(s=>s.toDataURL());});updatePortraitFaces();
+}
+function drawBlinkLids(c,base,i){
+ const eyes=i===1?[[147,66,9,6],[183,64,7,5]]:[[119,88,10,6],[174,91,10,6]];
+ for(const [x,y,rx,ry]of eyes){
+  const color=c.getImageData(x,y+ry+3,1,1).data;c.fillStyle=`rgb(${color[0]},${color[1]},${color[2]})`;
+  c.beginPath();c.ellipse(x,y,rx+2,ry+2,0,0,Math.PI*2);c.fill();
+  c.strokeStyle='#594334';c.lineWidth=2;c.beginPath();c.moveTo(x-rx,y);c.quadraticCurveTo(x,y+4,x+rx,y);c.stroke();
+ }
 }
 function eyesClosed(i,t){const period=4.3+i*.61,clock=t+i*1.73,phase=clock%period;return !reducedMotion&&(phase<.18||(Math.floor(clock/period)%3===2&&phase>.30&&phase<.43));}
 function updatePortraitFaces(){if(!faceSprites)return;people.forEach((p,i)=>{const pose=eyesClosed(i,lifeClock)?1:0;if(portraitPose[i]===pose)return;portraitPose[i]=pose;document.documentElement.style.setProperty('--sprite-'+p.css,'url("'+faceUrls[i][pose]+'")');});}
